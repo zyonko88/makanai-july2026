@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>7月 まかない献立表</title>
+<style>
+  :root {
+    --green:  #2c5f2e;
+    --green2: #4caf50;
+    --lgreen: #e8f5e9;
+    --bgreen: #c8e6c9;
+    --yellow: #fff8e1;
+    --blue:   #1565c0;
+    --lblue:  #e3f2fd;
+    --text:   #1a1a1a;
+    --sub:    #555;
+    --bg:     #f5f7f5;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Hiragino Kaku Gothic Pro', 'Meiryo', 'Yu Gothic', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+  }
+
+  /* ===== HEADER ===== */
+  header {
+    background: var(--green);
+    color: #fff;
+    text-align: center;
+    padding: 24px 16px 20px;
+  }
+  header h1 { font-size: 26px; letter-spacing: 3px; }
+  header p  { font-size: 13px; opacity: 0.8; margin-top: 4px; letter-spacing: 1px; }
+  .header-btns {
+    display: flex; gap: 10px; justify-content: center; margin-top: 14px; flex-wrap: wrap;
+  }
+  .btn {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 8px 18px; border-radius: 6px; font-size: 13px; font-weight: 700;
+    cursor: pointer; border: none; transition: opacity .15s;
+  }
+  .btn:hover { opacity: 0.85; }
+  .btn-white  { background: #fff; color: var(--green); }
+  .btn-outline { background: transparent; color: #fff; border: 1.5px solid rgba(255,255,255,0.7); }
+
+  /* ===== TABS ===== */
+  .tabs {
+    display: flex; background: #fff; border-bottom: 2px solid var(--bgreen);
+    position: sticky; top: 0; z-index: 10;
+  }
+  .tab {
+    flex: 1; padding: 14px 0; text-align: center; font-size: 14px; font-weight: 700;
+    cursor: pointer; color: var(--sub); transition: all .15s;
+    border-bottom: 3px solid transparent; margin-bottom: -2px;
+  }
+  .tab.active { color: var(--green); border-bottom-color: var(--green); }
+
+  /* ===== MAIN ===== */
+  main { max-width: 760px; margin: 0 auto; padding: 20px 16px 40px; }
+
+  .panel { display: none; }
+  .panel.active { display: block; }
+
+  /* ===== 献立カード ===== */
+  .menu-cards { display: flex; flex-direction: column; gap: 12px; }
+
+  .menu-card {
+    background: #fff; border-radius: 12px; overflow: hidden;
+    box-shadow: 0 1px 4px rgba(0,0,0,.08);
+    display: grid; grid-template-columns: 90px 1fr;
+  }
+  .card-date {
+    background: var(--green); color: #fff;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    padding: 16px 8px; text-align: center;
+  }
+  .card-date .num { font-size: 22px; font-weight: 700; line-height: 1; }
+  .card-date .day { font-size: 11px; opacity: 0.85; margin-top: 4px; }
+  .card-date .kind {
+    font-size: 10px; font-weight: 700; margin-top: 8px;
+    padding: 2px 8px; border-radius: 10px;
+  }
+  .kind-shokudo { background: rgba(255,255,255,0.25); }
+  .kind-bento   { background: rgba(100,180,255,0.4); }
+
+  .card-body { padding: 14px 16px; }
+  .card-main { font-size: 16px; font-weight: 700; margin-bottom: 6px; }
+  .card-subs { display: flex; flex-wrap: wrap; gap: 6px; }
+  .card-sub {
+    font-size: 12px; color: var(--sub);
+    background: var(--lgreen); border-radius: 4px; padding: 2px 8px;
+  }
+
+  /* ===== 買い物リスト ===== */
+  .shop-grid {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 14px;
+  }
+  @media (max-width: 500px) { .shop-grid { grid-template-columns: 1fr; } }
+
+  .shop-card {
+    background: #fff; border-radius: 10px; overflow: hidden;
+    box-shadow: 0 1px 4px rgba(0,0,0,.08);
+  }
+  .shop-card-header {
+    background: var(--green); color: #fff;
+    font-size: 13px; font-weight: 700; padding: 8px 14px;
+    display: flex; align-items: center; gap: 6px;
+  }
+  .shop-items { padding: 8px 0; }
+  .shop-item {
+    display: flex; align-items: center; gap: 10px;
+    padding: 7px 14px; border-bottom: 1px dotted var(--bgreen);
+    cursor: pointer; transition: background .1s;
+  }
+  .shop-item:last-child { border-bottom: none; }
+  .shop-item:hover { background: var(--lgreen); }
+  .shop-item.checked { opacity: 0.45; }
+  .shop-item.checked .item-label { text-decoration: line-through; }
+  .shop-checkbox {
+    width: 18px; height: 18px; border: 2px solid var(--bgreen);
+    border-radius: 4px; flex-shrink: 0; display: flex; align-items: center; justify-content: center;
+    transition: all .15s;
+  }
+  .shop-item.checked .shop-checkbox {
+    background: var(--green2); border-color: var(--green2);
+  }
+  .shop-checkbox::after { content: '✓'; color: #fff; font-size: 11px; display: none; }
+  .shop-item.checked .shop-checkbox::after { display: block; }
+  .item-label { font-size: 13px; }
+
+  .check-all-row {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-bottom: 12px; padding: 0 2px;
+  }
+  .check-counter { font-size: 13px; color: var(--sub); }
+  .btn-reset {
+    font-size: 12px; color: var(--sub); background: none; border: 1px solid var(--bgreen);
+    border-radius: 6px; padding: 4px 10px; cursor: pointer;
+  }
+  .btn-reset:hover { background: var(--lgreen); }
+
+  /* ===== 印刷用 ===== */
+  @media print {
+    body { background: #fff; }
+    header { background: var(--green) !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .header-btns, .tabs, .tab { display: none !important; }
+    .panel { display: block !important; }
+    .shop-item { cursor: default; }
+    .btn-reset, .check-all-row { display: none; }
+    main { max-width: 100%; padding: 0; }
+    .menu-card, .shop-card { box-shadow: none; border: 1px solid #ccc; }
+    .card-date { background: var(--green) !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .shop-card-header { background: var(--green) !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .shop-grid { grid-template-columns: 1fr 1fr; }
+    h2.section-title { page-break-before: always; }
+  }
+
+  .section-title {
+    font-size: 16px; font-weight: 700; color: var(--green);
+    margin-bottom: 14px; display: flex; align-items: center; gap: 8px;
+  }
+  .section-title::before {
+    content: ''; display: block; width: 4px; height: 20px;
+    background: var(--green); border-radius: 2px;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>🌻 7月　まかない献立表</h1>
+  <p>2026年 July</p>
+  <div class="header-btns">
+    <button class="btn btn-white" onclick="window.print()">🖨️ 印刷 / PDF出力</button>
+    <button class="btn btn-outline" onclick="resetChecks()">✅ チェックをリセット</button>
+  </div>
+</header>
+
+<div class="tabs">
+  <div class="tab active" onclick="switchTab('menu', this)">📋 献立一覧</div>
+  <div class="tab" onclick="switchTab('shop', this)">🛒 買い物リスト</div>
+</div>
+
+<main>
+
+  <!-- ===== 献立パネル ===== -->
+  <div id="panel-menu" class="panel active">
+    <div style="height:16px"></div>
+    <div class="menu-cards" id="menu-cards"></div>
+  </div>
+
+  <!-- ===== 買い物パネル ===== -->
+  <div id="panel-shop" class="panel">
+    <div style="height:16px"></div>
+    <div class="check-all-row">
+      <span class="check-counter" id="check-counter">0 / 0 チェック済み</span>
+      <button class="btn-reset" onclick="resetChecks()">リセット</button>
+    </div>
+    <div class="shop-grid" id="shop-grid"></div>
+  </div>
+
+</main>
+
+<script>
+// ===== データ =====
+const menus = [
+  { date:"7/7",  day:"火曜日", kind:"食堂", main:"煮込みハンバーグ",          subs:["玉ねぎベーコンスープ","白ご飯"] },
+  { date:"7/11", day:"土曜日", kind:"弁当", main:"唐揚げ弁当",                subs:["卵焼き","青野菜"] },
+  { date:"7/14", day:"火曜日", kind:"食堂", main:"豚しゃぶ肉と夏野菜のカレー", subs:["マリネ"] },
+  { date:"7/18", day:"土曜日", kind:"弁当", main:"鮭弁当",                    subs:["卵焼き"] },
+  { date:"7/21", day:"火曜日", kind:"食堂", main:"ペッパーランチ",             subs:["スープ"] },
+  { date:"7/28", day:"火曜日", kind:"食堂", main:"豚の生姜焼き",               subs:["味噌汁"] },
+];
+
+const shopList = {
+  "🥩 肉・魚": [
+    "合いびき肉（ハンバーグ用）",
+    "豚しゃぶ用スライス肉",
+    "鶏もも肉（唐揚げ用）",
+    "鮭切り身",
+    "牛薄切り肉（ペッパーランチ用）",
+    "豚ロース肉（生姜焼き用）",
+    "ベーコン",
+  ],
+  "🥦 野菜": [
+    "玉ねぎ",
+    "ズッキーニ",
+    "なす",
+    "パプリカ",
+    "ピーマン",
+    "青野菜（ほうれん草・小松菜等）",
+    "にんじん",
+    "じゃがいも（カレー用）",
+    "にんにく",
+    "生姜",
+  ],
+  "🥚 卵・乳製品": [
+    "卵（多めに）",
+    "バター（ペッパーランチ用）",
+  ],
+  "🫙 調味料・その他": [
+    "カレールー",
+    "デミグラスソース缶",
+    "ケチャップ",
+    "ウスターソース",
+    "醤油・みりん・酒",
+    "生姜焼きのたれ",
+    "酢・砂糖（マリネ用）",
+    "味噌",
+    "鶏がらスープの素",
+    "コンソメ",
+    "塩・胡椒",
+    "唐揚げ粉（または片栗粉）",
+    "米",
+  ],
+};
+
+// ===== チェック状態（localStorage） =====
+const STORAGE_KEY = "makanai_checks_july2026";
+let checks = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
+
+function saveChecks() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(checks));
+}
+function resetChecks() {
+  checks = {};
+  saveChecks();
+  renderShop();
+}
+
+// ===== 献立レンダリング =====
+function renderMenu() {
+  const container = document.getElementById("menu-cards");
+  container.innerHTML = menus.map(m => `
+    <div class="menu-card">
+      <div class="card-date">
+        <div class="num">${m.date}</div>
+        <div class="day">${m.day}</div>
+        <div class="kind ${m.kind === '弁当' ? 'kind-bento' : 'kind-shokudo'}">${m.kind}</div>
+      </div>
+      <div class="card-body">
+        <div class="card-main">${m.main}</div>
+        <div class="card-subs">${m.subs.map(s => `<span class="card-sub">${s}</span>`).join("")}</div>
+      </div>
+    </div>
+  `).join("");
+}
+
+// ===== 買い物リストレンダリング =====
+function renderShop() {
+  const container = document.getElementById("shop-grid");
+  let totalItems = 0, checkedItems = 0;
+
+  container.innerHTML = Object.entries(shopList).map(([cat, items]) => {
+    totalItems += items.length;
+    const itemsHtml = items.map((item, i) => {
+      const key = `${cat}__${i}`;
+      const isChecked = !!checks[key];
+      if (isChecked) checkedItems++;
+      return `
+        <div class="shop-item ${isChecked ? 'checked' : ''}" onclick="toggleCheck('${key}', this)">
+          <div class="shop-checkbox"></div>
+          <span class="item-label">${item}</span>
+        </div>
+      `;
+    }).join("");
+    return `
+      <div class="shop-card">
+        <div class="shop-card-header">${cat}</div>
+        <div class="shop-items">${itemsHtml}</div>
+      </div>
+    `;
+  }).join("");
+
+  document.getElementById("check-counter").textContent =
+    `${checkedItems} / ${totalItems} チェック済み`;
+}
+
+function toggleCheck(key, el) {
+  checks[key] = !checks[key];
+  saveChecks();
+  el.classList.toggle("checked", checks[key]);
+  // counter update
+  const all   = document.querySelectorAll(".shop-item").length;
+  const done  = document.querySelectorAll(".shop-item.checked").length;
+  document.getElementById("check-counter").textContent = `${done} / ${all} チェック済み`;
+}
+
+// ===== タブ切替 =====
+function switchTab(name, el) {
+  document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
+  document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
+  document.getElementById("panel-" + name).classList.add("active");
+  el.classList.add("active");
+}
+
+// ===== 初期化 =====
+renderMenu();
+renderShop();
+</script>
+</body>
+</html>
